@@ -10,7 +10,7 @@ description: |-
 
 Create, update, or delete a property by using IBM Cloud™ App Configuration. For more information, about App Configuration property, see [Properties](https://cloud.ibm.com/docs/app-configuration?topic=app-configuration-ac-properties).
 
-~> **Note:** A property is created in every environment of the instance. When the property already exists, for example because it was created from another environment, the arguments that you set are applied to it as an update. Its `type` and `format` must be the same as the existing ones.
+~> **Note:** A property is created in every environment of the instance. Defining the same `property_id` across multiple `ibm_app_config_property` resources with different `environment_id` values is not encouraged as it can lead to unexpected behavior and state drift (such as instance-level attributes like `name`, `description`, `tags`, or `collections` overwriting each other). If defining the same property across multiple environments is required, `depends_on` must be used to coordinate resource creation and update order sequentially.
 
 ## Example usage
 

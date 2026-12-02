@@ -10,7 +10,7 @@ description: |-
 
 Create, update, or delete a feature flag by using IBM Cloud™ App Configuration. For more information, about App Configuration feature flag, see [Feature flags](https://cloud.ibm.com/docs/app-configuration?topic=app-configuration-ac-feature-flags).
 
-~> **Note:** A feature flag is created in every environment of the instance. When the feature flag already exists, for example because it was created from another environment, the arguments that you set are applied to it as an update. Its `type` and `format` must be the same as the existing ones.
+~> **Note:** A feature flag is created in every environment of the instance. Defining the same `feature_id` across multiple `ibm_app_config_feature` resources with different `environment_id` values is not encouraged as it can lead to unexpected behavior and state drift (such as instance-level attributes like `name`, `description`, `tags`, or `collections` overwriting each other). If defining the same feature across multiple environments is required, `depends_on` must be used to coordinate resource creation and update order sequentially.
 
 ## Example usage
 
