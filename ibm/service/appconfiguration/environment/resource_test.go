@@ -20,6 +20,8 @@ const environmentResource = "ibm_app_config_environment.test"
 
 func TestAccIbmAppConfigEnvironmentBasic(t *testing.T) {
 	environmentID := fmt.Sprintf("tf_env_%d", acctest.RandIntRange(10, 1000))
+	name1 := fmt.Sprintf("Development %d", acctest.RandIntRange(10, 100000))
+	name2 := fmt.Sprintf("Testing %d", acctest.RandIntRange(10, 100000))
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { acceptance.PreCheck(t) },
@@ -27,7 +29,7 @@ func TestAccIbmAppConfigEnvironmentBasic(t *testing.T) {
 		CheckDestroy: acceptance.CheckDestroy("ibm_app_config_environment", getEnvironment),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccEnvironmentConfig(environmentID, "Development", "#e2a222", "first"),
+				Config: testAccEnvironmentConfig(environmentID, name1, "#e2a222", "first"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					acceptance.CheckExists(environmentResource, getEnvironment),
 					resource.TestCheckResourceAttrSet(environmentResource, "id"),
@@ -35,15 +37,15 @@ func TestAccIbmAppConfigEnvironmentBasic(t *testing.T) {
 					resource.TestCheckResourceAttrSet(environmentResource, "created_time"),
 					resource.TestCheckResourceAttrSet(environmentResource, "updated_time"),
 					resource.TestCheckResourceAttr(environmentResource, "environment_id", environmentID),
-					resource.TestCheckResourceAttr(environmentResource, "name", "Development"),
+					resource.TestCheckResourceAttr(environmentResource, "name", name1),
 					resource.TestCheckResourceAttr(environmentResource, "color_code", "#e2a222"),
 					resource.TestCheckResourceAttr(environmentResource, "description", "first"),
 				),
 			},
 			{
-				Config: testAccEnvironmentConfig(environmentID, "Testing", "#431133", "second"),
+				Config: testAccEnvironmentConfig(environmentID, name2, "#431133", "second"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(environmentResource, "name", "Testing"),
+					resource.TestCheckResourceAttr(environmentResource, "name", name2),
 					resource.TestCheckResourceAttr(environmentResource, "color_code", "#431133"),
 					resource.TestCheckResourceAttr(environmentResource, "description", "second"),
 				),

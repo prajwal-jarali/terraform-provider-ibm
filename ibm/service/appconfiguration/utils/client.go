@@ -17,15 +17,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-const endpointEnvVar = "IBMCLOUD_APP_CONFIG_API_ENDPOINT"
-
 // GetAppConfigClient returns the App Configuration client pointed at the instance
 // whose GUID is stored in the data.
 func GetAppConfigClient(meta any, data *schema.ResourceData) (*appconfigurationv1.AppConfigurationV1, error) {
 	return NewClient(meta, data.Get(GUID).(string))
 }
 
-// NewClient returns the App Configuration client pointed at the instance with the given GUID.
+// NewClient returns a cloned App Configuration client pointed at the instance with the given GUID.
 // The endpoint can be overridden with IBMCLOUD_APP_CONFIG_API_ENDPOINT.
 func NewClient(meta any, guid string) (*appconfigurationv1.AppConfigurationV1, error) {
 	guid = strings.TrimSpace(guid)
@@ -37,14 +35,18 @@ func NewClient(meta any, guid string) (*appconfigurationv1.AppConfigurationV1, e
 	if err != nil {
 		return nil, err
 	}
-	client, err := session.AppConfigurationV1()
+	originalClient, err := session.AppConfigurationV1()
 	if err != nil {
 		return nil, err
 	}
 	defaultEndpoint := fmt.Sprintf("https://%s.apprapp.cloud.ibm.com", bluemixSession.Config.Region)
-	endpoint := conns.EnvFallBack([]string{endpointEnvVar}, defaultEndpoint)
-	// The client is shared by all calls, so the instance URL is set on every request.
-	client.Service.Options.URL = fmt.Sprintf("%s/apprapp/feature/v1/instances/%s", endpoint, guid)
+	endpoint := conns.EnvFallBack([]string{EndpointEnvVar}, defaultEndpoint)
+	instanceURL := fmt.Sprintf("%s/apprapp/feature/v1/instances/%s", endpoint, guid)
+
+	client := &appconfigurationv1.AppConfigurationV1{
+		Service: originalClient.Service.Clone(),
+	}
+	client.Service.SetServiceURL(instanceURL)
 	return client, nil
 }
 

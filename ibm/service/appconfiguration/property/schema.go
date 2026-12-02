@@ -30,7 +30,7 @@ func getFields(mode utils.Mode) map[string]*schema.Schema {
 				"Type of the property.", "BOOLEAN", "STRING", "NUMERIC", "SECRETREF",
 			)),
 			utils.Format: mode.OptionalForceNew(utils.GetFormatSchema(resourceName)),
-			utils.Value: mode.Required(utils.NewString(
+			utils.Value: mode.Required(utils.NewValue(
 				"Value of the property. The value must match the `type` and `format` attributes.",
 			)),
 			utils.SegmentRules: utils.GetSegmentRulesSchema(mode, resourceName, utils.GetRuleFields(mode)),

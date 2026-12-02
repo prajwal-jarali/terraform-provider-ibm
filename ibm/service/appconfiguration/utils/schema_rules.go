@@ -43,7 +43,7 @@ func GetRuleFields(mode Mode) map[string]*schema.Schema {
 		Rules: mode.Required(NewList("The list of targeted segments.", map[string]*schema.Schema{
 			Segments: mode.Required(NewStringList("The list of segment ids that are used for targeting using the rule.")),
 		})),
-		Value: mode.Required(NewString(
+		Value: mode.Required(NewValue(
 			"Value to be used for evaluation for this rule. The value must match the `type` and `format` attributes.",
 		)),
 	}

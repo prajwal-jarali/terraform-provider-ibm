@@ -45,20 +45,17 @@ func ForCreate(data *schema.ResourceData, field string) bool {
 	return ForRead(data, field)
 }
 
-// ForUpdate includes a field only if it changed and is still set in the config.
-// Changing a value to its zero value is a change and is sent.
-// Removing a field from the config is skipped, i.e. the API keeps its current value.
-//
-// A field that has no value in state and is set to its zero value in the config is not a change
-// for the SDK (HasChange is false), so it is not sent either.
+// ForUpdate includes a field that changed in configuration, including when it was removed
+// (which sets it back to its zero value so the change is sent and cleared in the API).
 func ForUpdate(data *schema.ResourceData, field string) bool {
-	return data.HasChange(field) && ForRead(data, field)
+	return data.HasChange(field)
 }
 
 // FillOptions copies the schema fields that pass the guard into an SDK options struct.
 //
 // Values are taken from the raw config, so only what the user wrote is sent: omitted nested
 // attributes stay nil and explicit zero values (false, 0, "") are kept.
+// When a field is removed in config during update, its zero value is sent to clear it in the API.
 // A field reaches the struct only if its schema key matches the `json` tag of a struct field.
 // Use pointer fields (as the SDK does) so that an explicit zero value is distinguishable from unset.
 // Output-only (computed, not optional) schema fields are never copied.
@@ -81,12 +78,17 @@ func FillOptions(data *schema.ResourceData, sch map[string]*schema.Schema, guard
 	return decodeInto(fields, options)
 }
 
-// encodeField returns the JSON of a field as written in the config, or nil when there is nothing to send.
+// encodeField returns the JSON of a field as written in the config (or the zero value if removed),
+// or nil when there is nothing to send.
 // Nested objects, which Terraform models as lists of one item, are sent as single objects.
 func encodeField(data *schema.ResourceData, key string, field *schema.Schema) (json.RawMessage, error) {
 	value, ok := configValue(data, key)
 	if !ok || value.IsNull() {
-		return nil, nil
+		zeroVal := data.Get(key)
+		if zeroVal == nil {
+			return nil, nil
+		}
+		return json.Marshal(zeroVal)
 	}
 	encoded, err := ctyjson.Marshal(value, value.Type())
 	if err != nil {

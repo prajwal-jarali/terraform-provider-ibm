@@ -68,6 +68,14 @@ func NewString(description string) *schema.Schema {
 	return &schema.Schema{Type: schema.TypeString, Description: description}
 }
 
+// NewValue builds a string field that holds a feature, property or rule value
+// and suppresses semantic diffs for JSON and YAML representations.
+func NewValue(description string) *schema.Schema {
+	field := NewString(description)
+	field.DiffSuppressFunc = SuppressEquivalentValue
+	return field
+}
+
 func NewInt(description string) *schema.Schema {
 	return &schema.Schema{Type: schema.TypeInt, Description: description}
 }
@@ -145,6 +153,14 @@ func AsComputed(field *schema.Schema) *schema.Schema {
 	clone.ForceNew, clone.Sensitive = false, false
 	clone.MaxItems, clone.MinItems = 0, 0
 	clone.ValidateFunc, clone.ValidateDiagFunc = nil, nil
+	clone.DiffSuppressFunc = nil
+	if nested, ok := clone.Elem.(*schema.Resource); ok {
+		computedElem := map[string]*schema.Schema{}
+		for k, v := range nested.Schema {
+			computedElem[k] = AsComputed(v)
+		}
+		clone.Elem = &schema.Resource{Schema: computedElem}
+	}
 	return &clone
 }
 

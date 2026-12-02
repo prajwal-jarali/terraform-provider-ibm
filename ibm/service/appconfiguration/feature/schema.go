@@ -35,10 +35,10 @@ func getFields(mode utils.Mode) map[string]*schema.Schema {
 			)),
 			utils.Type:   mode.RequiredForceNew(utils.NewEnum("Type of the feature.", "BOOLEAN", "STRING", "NUMERIC")),
 			utils.Format: mode.OptionalForceNew(utils.GetFormatSchema(resourceName)),
-			utils.EnabledValue: mode.Required(utils.NewString(
+			utils.EnabledValue: mode.Required(utils.NewValue(
 				"Value of the feature when it is enabled. The value must match the `type` and `format` attributes.",
 			)),
-			utils.DisabledValue: mode.Required(utils.NewString(
+			utils.DisabledValue: mode.Required(utils.NewValue(
 				"Value of the feature when it is disabled. The value must match the `type` and `format` attributes.",
 			)),
 			utils.Enabled:      mode.OptionalComputed(utils.NewBool("The state of the feature flag.")),

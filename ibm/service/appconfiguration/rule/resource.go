@@ -3,6 +3,8 @@
 package rule
 
 import (
+	"errors"
+
 	"github.com/IBM-Cloud/terraform-provider-ibm/ibm/service/appconfiguration/utils"
 	"github.com/IBM/appconfiguration-go-admin-sdk/appconfigurationv1"
 	"github.com/IBM/go-sdk-core/v5/core"
@@ -55,6 +57,9 @@ func getValue(c *utils.Call) (any, error) {
 }
 
 func parseFeatureValue(feature *appconfigurationv1.Feature, text string) (any, error) {
+	if feature == nil || feature.Type == nil {
+		return nil, errors.New("feature or feature type is missing in API response")
+	}
 	format := ""
 	if feature.Format != nil {
 		format = *feature.Format

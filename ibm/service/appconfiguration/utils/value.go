@@ -5,9 +5,11 @@ package utils
 import (
 	"encoding/json"
 	"errors"
+	"reflect"
 	"strconv"
 
 	"github.com/IBM-Cloud/terraform-provider-ibm/ibm/flex"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"gopkg.in/yaml.v3"
 )
 
@@ -45,6 +47,30 @@ func parse[T any](value T, err error) (any, error) {
 		return nil, flex.FmtErrorf("value does not match the type or format: %s", err)
 	}
 	return value, nil
+}
+
+// SuppressEquivalentValue suppresses diffs when old and new represent the same value
+// under JSON or YAML formatting (e.g. YAML in config vs JSON from API, or JSON reformatting).
+func SuppressEquivalentValue(k, old, new string, d *schema.ResourceData) bool {
+	if old == new {
+		return true
+	}
+	if old == "" || new == "" {
+		return false
+	}
+	var oldJSON, newJSON any
+	if json.Unmarshal([]byte(old), &oldJSON) == nil && json.Unmarshal([]byte(new), &newJSON) == nil {
+		if reflect.DeepEqual(oldJSON, newJSON) {
+			return true
+		}
+	}
+	var oldYAML, newYAML any
+	if yaml.Unmarshal([]byte(old), &oldYAML) == nil && yaml.Unmarshal([]byte(new), &newYAML) == nil {
+		if reflect.DeepEqual(oldYAML, newYAML) {
+			return true
+		}
+	}
+	return false
 }
 
 // DecodeRules fills a list of targeting rules from a field, if the guard accepts it. The user writes the

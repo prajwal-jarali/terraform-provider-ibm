@@ -46,6 +46,8 @@ const (
 	Previous   = "previous"
 	Next       = "next"
 	Last       = "last"
+
+	EndpointEnvVar = "IBMCLOUD_APP_CONFIG_API_ENDPOINT"
 )
 
 // Identifiers of the App Configuration resources.

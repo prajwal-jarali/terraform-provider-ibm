@@ -136,7 +136,7 @@ func TestForUpdate(t *testing.T) {
 	}{
 		{"changed value", prior, map[string]any{"id": "x", "name": "n", "tags": "b"}, map[string]bool{"name": false, "tags": true}},
 		{"changed to zero value", prior, map[string]any{"id": "x", "name": "n", "tags": ""}, map[string]bool{"name": false, "tags": true}},
-		{"removed from config", prior, map[string]any{"id": "x", "name": "n"}, map[string]bool{"name": false, "tags": false}},
+		{"removed from config", prior, map[string]any{"id": "x", "name": "n"}, map[string]bool{"name": false, "tags": true}},
 		{"unchanged", prior, map[string]any{"id": "x", "name": "n", "tags": "a"}, nil},
 		// the SDK compares against the zero value, so "never set" -> "set to zero" is no change
 		{"never set to explicit zero value", map[string]string{"id": "x", "name": "n"}, map[string]any{"id": "x", "name": "n2", "tags": ""}, map[string]bool{"name": true, "tags": false}},
